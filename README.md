@@ -1,12 +1,12 @@
 # Expense Tracker REST API (with JWT Auth)
 
-## 🚀 Features
+## Features
 - **JWT Authentication**: Secure Register/Login flow.
 - **Relational Categories**: Dedicated table for categories linked to users.
 - **Data Isolation**: Users manage their own expenses and categories.
 - **Dockerized**: One-command setup for API and MySQL.
 
-## 🛣 API Endpoints
+## API Endpoints
 
 ### Categories (Requires Bearer Token)
 | Method | Endpoint | Description |
@@ -23,7 +23,7 @@
 | POST | `/api/expenses` | Add new expense (requires `categoryId`) |
 | DELETE | `/api/expenses/:id` | Remove an expense |
 
-## 🧪 Testing Flow
+## Testing Flow
 1. **Register/Login** to get your token.
 2. **Create a Category** first (e.g., "Food"). Note the `id`.
 3. **Create an Expense** using the `categoryId` from the previous step.
