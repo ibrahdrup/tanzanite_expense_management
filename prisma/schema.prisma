@@ -8,21 +8,35 @@ datasource db {
 }
 
 model User {
+  id         Int        @id @default(autoincrement())
+  email      String     @unique
+  password   String
+  name       String?
+  expenses   Expense[]
+  categories Category[]
+  createdAt  DateTime   @default(now())
+
+  @@map("users")
+}
+
+model Category {
   id        Int       @id @default(autoincrement())
-  email     String    @unique
-  password  String
-  name      String?
+  name      String
+  userId    Int
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
   expenses  Expense[]
   createdAt DateTime  @default(now())
 
-  @@map("users")
+  @@unique([name, userId])
+  @@map("categories")
 }
 
 model Expense {
   id          Int      @id @default(autoincrement())
   amount      Float
-  category    String
   description String?
+  categoryId  Int
+  category    Category @relation(fields: [categoryId], references: [id])
   userId      Int
   user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   createdAt   DateTime @default(now())

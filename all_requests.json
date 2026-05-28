@@ -1,0 +1,93 @@
+[
+  {
+    "name": "Register User",
+    "method": "POST",
+    "url": "http://localhost:3000/api/auth/register",
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "body": {
+      "email": "test@example.com",
+      "password": "password123",
+      "name": "Test User"
+    }
+  },
+  {
+    "name": "Login User",
+    "method": "POST",
+    "url": "http://localhost:3000/api/auth/login",
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "body": {
+      "email": "test@example.com",
+      "password": "password123"
+    }
+  },
+  {
+    "name": "Get All Categories",
+    "method": "GET",
+    "url": "http://localhost:3000/api/categories",
+    "headers": {
+      "Authorization": "Bearer {{token}}"
+    }
+  },
+  {
+    "name": "Create Category",
+    "method": "POST",
+    "url": "http://localhost:3000/api/categories",
+    "headers": {
+      "Content-Type": "application/json",
+      "Authorization": "Bearer {{token}}"
+    },
+    "body": {
+      "name": "Food"
+    }
+  },
+  {
+    "name": "Get All Expenses",
+    "method": "GET",
+    "url": "http://localhost:3000/api/expenses",
+    "headers": {
+      "Authorization": "Bearer {{token}}"
+    }
+  },
+  {
+    "name": "Filter Expenses by Category ID",
+    "method": "GET",
+    "url": "http://localhost:3000/api/expenses?categoryId=1",
+    "headers": {
+      "Authorization": "Bearer {{token}}"
+    }
+  },
+  {
+    "name": "Filter Expenses by Category Name",
+    "method": "GET",
+    "url": "http://localhost:3000/api/expenses?categoryName=Food",
+    "headers": {
+      "Authorization": "Bearer {{token}}"
+    }
+  },
+  {
+    "name": "Create Expense",
+    "method": "POST",
+    "url": "http://localhost:3000/api/expenses",
+    "headers": {
+      "Content-Type": "application/json",
+      "Authorization": "Bearer {{token}}"
+    },
+    "body": {
+      "amount": 50.00,
+      "categoryId": 1,
+      "description": "Lunch"
+    }
+  },
+  {
+    "name": "Delete Expense",
+    "method": "DELETE",
+    "url": "http://localhost:3000/api/expenses/1",
+    "headers": {
+      "Authorization": "Bearer {{token}}"
+    }
+  }
+]

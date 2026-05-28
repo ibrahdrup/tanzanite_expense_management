@@ -1,45 +1,177 @@
 {
-  "name": "Expense Tracker API",
-  "version": "1",
+  "opencollection": "1.0.0",
+  "info": {
+    "name": "Expense Tracker API"
+  },
   "items": [
     {
-      "name": "Health Check",
-      "request": {
-        "method": "GET",
-        "url": "http://localhost:3000/health"
-      }
-    },
-    {
-      "name": "Create Expense",
-      "request": {
-        "method": "POST",
-        "url": "http://localhost:3000/api/expenses",
-        "body": {
-          "mode": "json",
-          "json": "{\n  \"amount\": 150.50,\n  \"category\": \"Food\",\n  \"description\": \"Weekly groceries\"\n}"
+      "info": {
+        "name": "Auth"
+      },
+      "items": [
+        {
+          "info": {
+            "name": "Register",
+            "type": "http"
+          },
+          "http": {
+            "method": "POST",
+            "url": "http://localhost:3000/api/auth/register",
+            "body": {
+              "mode": "json",
+              "json": "{\n  \"email\": \"test@example.com\",\n  \"password\": \"password123\",\n  \"name\": \"Test User\"\n}"
+            }
+          }
+        },
+        {
+          "info": {
+            "name": "Login",
+            "type": "http"
+          },
+          "http": {
+            "method": "POST",
+            "url": "http://localhost:3000/api/auth/login",
+            "body": {
+              "mode": "json",
+              "json": "{\n  \"email\": \"test@example.com\",\n  \"password\": \"password123\"\n}"
+            }
+          }
         }
-      }
+      ]
     },
     {
-      "name": "Get All Expenses",
-      "request": {
-        "method": "GET",
-        "url": "http://localhost:3000/api/expenses"
-      }
+      "info": {
+        "name": "Categories"
+      },
+      "items": [
+        {
+          "info": {
+            "name": "Get All Categories",
+            "type": "http"
+          },
+          "http": {
+            "method": "GET",
+            "url": "http://localhost:3000/api/categories",
+            "headers": [
+              {
+                "name": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ]
+          }
+        },
+        {
+          "info": {
+            "name": "Create Category",
+            "type": "http"
+          },
+          "http": {
+            "method": "POST",
+            "url": "http://localhost:3000/api/categories",
+            "headers": [
+              {
+                "name": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "body": {
+              "mode": "json",
+              "json": "{\n  \"name\": \"Food\"\n}"
+            }
+          }
+        }
+      ]
     },
     {
-      "name": "Filter Expenses by Category",
-      "request": {
-        "method": "GET",
-        "url": "http://localhost:3000/api/expenses?category=Food"
-      }
-    },
-    {
-      "name": "Delete Expense",
-      "request": {
-        "method": "DELETE",
-        "url": "http://localhost:3000/api/expenses/1"
-      }
+      "info": {
+        "name": "Expenses"
+      },
+      "items": [
+        {
+          "info": {
+            "name": "Get All Expenses",
+            "type": "http"
+          },
+          "http": {
+            "method": "GET",
+            "url": "http://localhost:3000/api/expenses",
+            "headers": [
+              {
+                "name": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ]
+          }
+        },
+        {
+          "info": {
+            "name": "Filter Expenses by Category ID",
+            "type": "http"
+          },
+          "http": {
+            "method": "GET",
+            "url": "http://localhost:3000/api/expenses?categoryId=1",
+            "headers": [
+              {
+                "name": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ]
+          }
+        },
+        {
+          "info": {
+            "name": "Filter Expenses by Category Name",
+            "type": "http"
+          },
+          "http": {
+            "method": "GET",
+            "url": "http://localhost:3000/api/expenses?categoryName=Food",
+            "headers": [
+              {
+                "name": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ]
+          }
+        },
+        {
+          "info": {
+            "name": "Create Expense",
+            "type": "http"
+          },
+          "http": {
+            "method": "POST",
+            "url": "http://localhost:3000/api/expenses",
+            "headers": [
+              {
+                "name": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "body": {
+              "mode": "json",
+              "json": "{\n  \"amount\": 50.00,\n  \"categoryId\": 1,\n  \"description\": \"Lunch\"\n}"
+            }
+          }
+        },
+        {
+          "info": {
+            "name": "Delete Expense",
+            "type": "http"
+          },
+          "http": {
+            "method": "DELETE",
+            "url": "http://localhost:3000/api/expenses/1",
+            "headers": [
+              {
+                "name": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ]
+          }
+        }
+      ]
     }
   ]
 }

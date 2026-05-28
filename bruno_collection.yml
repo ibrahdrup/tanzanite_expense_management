@@ -1,0 +1,121 @@
+opencollection: 1.0.0
+info:
+  name: Expense Tracker API
+config:
+  proxy:
+    inherit: true
+items:
+  - info:
+      name: Auth
+    items:
+      - info:
+          name: Register
+          type: http
+        http:
+          method: POST
+          url: http://localhost:3000/api/auth/register
+          body:
+            mode: json
+            json: |
+              {
+                "email": "test@example.com",
+                "password": "password123",
+                "name": "Test User"
+              }
+      - info:
+          name: Login
+          type: http
+        http:
+          method: POST
+          url: http://localhost:3000/api/auth/login
+          body:
+            mode: json
+            json: |
+              {
+                "email": "test@example.com",
+                "password": "password123"
+              }
+  - info:
+      name: Categories
+    items:
+      - info:
+          name: Get All Categories
+          type: http
+        http:
+          method: GET
+          url: http://localhost:3000/api/categories
+          headers:
+            - name: Authorization
+              value: Bearer {{token}}
+      - info:
+          name: Create Category
+          type: http
+        http:
+          method: POST
+          url: http://localhost:3000/api/categories
+          headers:
+            - name: Authorization
+              value: Bearer {{token}}
+          body:
+            mode: json
+            json: |
+              {
+                "name": "Food"
+              }
+  - info:
+      name: Expenses
+    items:
+      - info:
+          name: Get All Expenses
+          type: http
+        http:
+          method: GET
+          url: http://localhost:3000/api/expenses
+          headers:
+            - name: Authorization
+              value: Bearer {{token}}
+      - info:
+          name: Filter Expenses by Category ID
+          type: http
+        http:
+          method: GET
+          url: http://localhost:3000/api/expenses?categoryId=1
+          headers:
+            - name: Authorization
+              value: Bearer {{token}}
+      - info:
+          name: Filter Expenses by Category Name
+          type: http
+        http:
+          method: GET
+          url: http://localhost:3000/api/expenses?categoryName=Food
+          headers:
+            - name: Authorization
+              value: Bearer {{token}}
+      - info:
+          name: Create Expense
+          type: http
+        http:
+          method: POST
+          url: http://localhost:3000/api/expenses
+          headers:
+            - name: Authorization
+              value: Bearer {{token}}
+          body:
+            mode: json
+            json: |
+              {
+                "amount": 50.00,
+                "categoryId": 1,
+                "description": "Lunch"
+              }
+      - info:
+          name: Delete Expense
+          type: http
+        http:
+          method: DELETE
+          url: http://localhost:3000/api/expenses/1
+          headers:
+            - name: Authorization
+              value: Bearer {{token}}
+bundled: true

@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Expense Tracker API - API Documentation</title>
+    <style>
+        body { margin: 0; padding: 0; }
+        #opencollection-container { width: 100vw; height: 100vh; }
+    </style>
+    <link rel="stylesheet" href="https://cdn.opencollection.com/docs.css">
+    <script src="https://cdn.opencollection.com/docs.js"></script>
+</head>
+<body>
+    <div id="opencollection-container"></div>
+    <script>
+        const collectionData = "opencollection: 1.0.0\ninfo:\n  name: Expense Tracker API\nconfig:\n  proxy:\n    inherit: true\n    config:\n      protocol: http\n      hostname: ''\n      port: ''\n      auth:\n        username: ''\n        password: ''\n      bypassProxy: ''\nitems:\n  - info:\n      name: Auth\n      type: folder\n    items:\n      - info:\n          name: Login\n          type: http\n          seq: 1\n        http:\n          method: POST\n          url: http://localhost:3000/api/auth/login\n        settings:\n          encodeUrl: true\n          timeout: 0\n          followRedirects: true\n          maxRedirects: 5\n      - info:\n          name: Register\n          type: http\n          seq: 1\n        http:\n          method: POST\n          url: http://localhost:3000/api/auth/register\n        settings:\n          encodeUrl: true\n          timeout: 0\n          followRedirects: true\n          maxRedirects: 5\n  - info:\n      name: Categories\n      type: folder\n    items:\n      - info:\n          name: Create Category\n          type: http\n          seq: 1\n        http:\n          method: POST\n          url: http://localhost:3000/api/categories\n          headers:\n            - name: Authorization\n              value: Bearer {{token}}\n        settings:\n          encodeUrl: true\n          timeout: 0\n          followRedirects: true\n          maxRedirects: 5\n      - info:\n          name: Get All Categories\n          type: http\n          seq: 1\n        http:\n          method: GET\n          url: http://localhost:3000/api/categories\n          headers:\n            - name: Authorization\n              value: Bearer {{token}}\n        settings:\n          encodeUrl: true\n          timeout: 0\n          followRedirects: true\n          maxRedirects: 5\n  - info:\n      name: Expenses\n      type: folder\n    items:\n      - info:\n          name: Create Expense\n          type: http\n          seq: 1\n        http:\n          method: POST\n          url: http://localhost:3000/api/expenses\n          headers:\n            - name: Authorization\n              value: Bearer {{token}}\n        settings:\n          encodeUrl: true\n          timeout: 0\n          followRedirects: true\n          maxRedirects: 5\n      - info:\n          name: Delete Expense\n          type: http\n          seq: 1\n        http:\n          method: DELETE\n          url: http://localhost:3000/api/expenses/1\n          headers:\n            - name: Authorization\n              value: Bearer {{token}}\n        settings:\n          encodeUrl: true\n          timeout: 0\n          followRedirects: true\n          maxRedirects: 5\n      - info:\n          name: Filter Expenses by Category ID\n          type: http\n          seq: 1\n        http:\n          method: GET\n          url: http://localhost:3000/api/expenses?categoryId=1\n          headers:\n            - name: Authorization\n              value: Bearer {{token}}\n        settings:\n          encodeUrl: true\n          timeout: 0\n          followRedirects: true\n          maxRedirects: 5\n      - info:\n          name: Filter Expenses by Category Name\n          type: http\n          seq: 1\n        http:\n          method: GET\n          url: http://localhost:3000/api/expenses?categoryName=Food\n          headers:\n            - name: Authorization\n              value: Bearer {{token}}\n        settings:\n          encodeUrl: true\n          timeout: 0\n          followRedirects: true\n          maxRedirects: 5\n      - info:\n          name: Get All Expenses\n          type: http\n          seq: 1\n        http:\n          method: GET\n          url: http://localhost:3000/api/expenses\n          headers:\n            - name: Authorization\n              value: Bearer {{token}}\n        settings:\n          encodeUrl: true\n          timeout: 0\n          followRedirects: true\n          maxRedirects: 5\nbundled: true\nextensions:\n  bruno:\n    ignore:\n      - node_modules\n      - .git\n    exportedAt: '2026-05-28T08:39:59.797Z'\n    exportedUsing: Bruno/3.4.2\n";
+        new window.OpenCollection({
+            target: document.getElementById('opencollection-container'),
+            opencollection: collectionData,
+            theme: 'light'
+        });
+    </script>
+</body>
+</html>

@@ -4,13 +4,13 @@ const prisma = require('../config/prisma');
 
 const register = async (userData) => {
   const hashedPassword = await bcrypt.hash(userData.password, 10);
-  return await prisma.user.create({
-    data: {
-      email: userData.email,
-      password: hashedPassword,
-      name: userData.name,
-    },
-    select: { id: true, email: true, name: true, createdAt: true },
+  return prisma.user.create({
+      data: {
+          email: userData.email,
+          password: hashedPassword,
+          name: userData.name,
+      },
+      select: {id: true, email: true, name: true, createdAt: true},
   });
 };
 

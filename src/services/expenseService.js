@@ -1,34 +1,50 @@
 const prisma = require('../config/prisma');
 
-const getAllExpenses = async (userId, category) => {
+const getAllExpenses = async (userId, { categoryId, categoryName }) => {
   const where = { userId: parseInt(userId) };
-  if (category) {
-    where.category = category;
+
+  // Filter by ID if provided
+  if (categoryId) {
+    where.categoryId = parseInt(categoryId);
+  } 
+  // Alternatively, filter by Name (partial match) if provided
+  else if (categoryName) {
+    where.category = {
+      name: {
+        contains: categoryName
+      },
+    };
   }
-  
-  return await prisma.expense.findMany({
-    where,
-    orderBy: { createdAt: 'desc' },
+
+  return prisma.expense.findMany({
+      where,
+      include: {
+          category: true,
+      },
+      orderBy: {createdAt: 'desc'},
   });
 };
 
 const createExpense = async (userId, data) => {
-  return await prisma.expense.create({
-    data: {
-      amount: parseFloat(data.amount),
-      category: data.category,
-      description: data.description,
-      userId: parseInt(userId),
-    },
+  return prisma.expense.create({
+      data: {
+          amount: parseFloat(data.amount),
+          description: data.description,
+          categoryId: parseInt(data.categoryId),
+          userId: parseInt(userId),
+      },
+      include: {
+          category: true,
+      },
   });
 };
 
 const deleteExpense = async (userId, id) => {
-  return await prisma.expense.delete({
-    where: { 
-      id: parseInt(id),
-      userId: parseInt(userId) // Ensure user owns the expense before deleting
-    },
+  return prisma.expense.delete({
+      where: {
+          id: parseInt(id),
+          userId: parseInt(userId),
+      },
   });
 };
 

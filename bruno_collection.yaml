@@ -1,0 +1,88 @@
+name: Expense Tracker API
+version: '1'
+items:
+  - name: Auth
+    items:
+      - name: Register
+        request:
+          method: POST
+          url: http://localhost:3000/api/auth/register
+          body:
+            mode: json
+            json: |
+              {
+                "email": "test@example.com",
+                "password": "password123",
+                "name": "Test User"
+              }
+      - name: Login
+        request:
+          method: POST
+          url: http://localhost:3000/api/auth/login
+          body:
+            mode: json
+            json: |
+              {
+                "email": "test@example.com",
+                "password": "password123"
+              }
+  - name: Categories
+    items:
+      - name: Get All Categories
+        request:
+          method: GET
+          url: http://localhost:3000/api/categories
+          headers:
+            - name: Authorization
+              value: Bearer {{token}}
+      - name: Create Category
+        request:
+          method: POST
+          url: http://localhost:3000/api/categories
+          headers:
+            - name: Authorization
+              value: Bearer {{token}}
+          body:
+            mode: json
+            json: |
+              {
+                "name": "Food"
+              }
+  - name: Expenses
+    items:
+      - name: Get All Expenses
+        request:
+          method: GET
+          url: http://localhost:3000/api/expenses
+          headers:
+            - name: Authorization
+              value: Bearer {{token}}
+      - name: Filter Expenses by Category ID
+        request:
+          method: GET
+          url: http://localhost:3000/api/expenses?categoryId=1
+          headers:
+            - name: Authorization
+              value: Bearer {{token}}
+      - name: Create Expense
+        request:
+          method: POST
+          url: http://localhost:3000/api/expenses
+          headers:
+            - name: Authorization
+              value: Bearer {{token}}
+          body:
+            mode: json
+            json: |
+              {
+                "amount": 50.00,
+                "categoryId": 1,
+                "description": "Lunch"
+              }
+      - name: Delete Expense
+        request:
+          method: DELETE
+          url: http://localhost:3000/api/expenses/1
+          headers:
+            - name: Authorization
+              value: Bearer {{token}}

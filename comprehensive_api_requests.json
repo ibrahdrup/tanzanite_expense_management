@@ -1,0 +1,115 @@
+{
+  "collectionName": "Expense Tracker TSA",
+  "baseUrl": "http://localhost:3000/api",
+  "requests": [
+    {
+      "category": "Authentication",
+      "name": "Register New User",
+      "method": "POST",
+      "endpoint": "/auth/register",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "body": {
+        "email": "test@example.com",
+        "password": "password123",
+        "name": "Test User"
+      },
+      "description": "Creates a new user account."
+    },
+    {
+      "category": "Authentication",
+      "name": "Login",
+      "method": "POST",
+      "endpoint": "/auth/login",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "body": {
+        "email": "test@example.com",
+        "password": "password123"
+      },
+      "description": "Logs in and returns a JWT token."
+    },
+    {
+      "category": "Categories",
+      "name": "Get All Categories",
+      "method": "GET",
+      "endpoint": "/categories",
+      "headers": {
+        "Authorization": "Bearer {{token}}"
+      },
+      "description": "Retrieves all categories for the logged-in user."
+    },
+    {
+      "category": "Categories",
+      "name": "Create Category",
+      "method": "POST",
+      "endpoint": "/categories",
+      "headers": {
+        "Content-Type": "application/json",
+        "Authorization": "Bearer {{token}}"
+      },
+      "body": {
+        "name": "Food"
+      },
+      "description": "Creates a new category for the user."
+    },
+    {
+      "category": "Expenses",
+      "name": "Get All Expenses",
+      "method": "GET",
+      "endpoint": "/expenses",
+      "headers": {
+        "Authorization": "Bearer {{token}}"
+      },
+      "description": "Retrieves all expenses for the logged-in user."
+    },
+    {
+      "category": "Expenses",
+      "name": "Filter by Category ID",
+      "method": "GET",
+      "endpoint": "/expenses?categoryId=1",
+      "headers": {
+        "Authorization": "Bearer {{token}}"
+      },
+      "description": "Filters expenses by a specific category ID."
+    },
+    {
+      "category": "Expenses",
+      "name": "Filter by Category Name",
+      "method": "GET",
+      "endpoint": "/expenses?categoryName=Food",
+      "headers": {
+        "Authorization": "Bearer {{token}}"
+      },
+      "description": "Filters expenses by category name (partial match)."
+    },
+    {
+      "category": "Expenses",
+      "name": "Create Expense",
+      "method": "POST",
+      "endpoint": "/expenses",
+      "headers": {
+        "Content-Type": "application/json",
+        "Authorization": "Bearer {{token}}"
+      },
+      "body": {
+        "amount": 50.00,
+        "categoryId": 1,
+        "description": "Weekly grocery shopping"
+      },
+      "description": "Adds a new expense linked to a category."
+    },
+    {
+      "category": "Expenses",
+      "name": "Delete Expense",
+      "method": "DELETE",
+      "endpoint": "/expenses/1",
+      "headers": {
+        "Authorization": "Bearer {{token}}"
+      },
+      "description": "Removes an expense by ID."
+    }
+  ]
+}

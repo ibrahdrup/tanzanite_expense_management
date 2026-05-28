@@ -1,0 +1,98 @@
+{
+  "apiName": "Expense Tracker API",
+  "baseUrl": "http://localhost:3000",
+  "endpoints": [
+    {
+      "folder": "Auth",
+      "name": "Register",
+      "method": "POST",
+      "path": "/api/auth/register",
+      "body": {
+        "email": "test@example.com",
+        "password": "password123",
+        "name": "Test User"
+      }
+    },
+    {
+      "folder": "Auth",
+      "name": "Login",
+      "method": "POST",
+      "path": "/api/auth/login",
+      "body": {
+        "email": "test@example.com",
+        "password": "password123"
+      }
+    },
+    {
+      "folder": "Categories",
+      "name": "Get All Categories",
+      "method": "GET",
+      "path": "/api/categories",
+      "headers": {
+        "Authorization": "Bearer {{token}}"
+      }
+    },
+    {
+      "folder": "Categories",
+      "name": "Create Category",
+      "method": "POST",
+      "path": "/api/categories",
+      "headers": {
+        "Authorization": "Bearer {{token}}"
+      },
+      "body": {
+        "name": "Food"
+      }
+    },
+    {
+      "folder": "Expenses",
+      "name": "Get All Expenses",
+      "method": "GET",
+      "path": "/api/expenses",
+      "headers": {
+        "Authorization": "Bearer {{token}}"
+      }
+    },
+    {
+      "folder": "Expenses",
+      "name": "Filter Expenses by Category ID",
+      "method": "GET",
+      "path": "/api/expenses?categoryId=1",
+      "headers": {
+        "Authorization": "Bearer {{token}}"
+      }
+    },
+    {
+      "folder": "Expenses",
+      "name": "Filter Expenses by Category Name",
+      "method": "GET",
+      "path": "/api/expenses?categoryName=Food",
+      "headers": {
+        "Authorization": "Bearer {{token}}"
+      }
+    },
+    {
+      "folder": "Expenses",
+      "name": "Create Expense",
+      "method": "POST",
+      "path": "/api/expenses",
+      "headers": {
+        "Authorization": "Bearer {{token}}"
+      },
+      "body": {
+        "amount": 50.00,
+        "categoryId": 1,
+        "description": "Lunch"
+      }
+    },
+    {
+      "folder": "Expenses",
+      "name": "Delete Expense",
+      "method": "DELETE",
+      "path": "/api/expenses/1",
+      "headers": {
+        "Authorization": "Bearer {{token}}"
+      }
+    }
+  ]
+}

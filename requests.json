@@ -1,0 +1,75 @@
+{
+  "project": "Expense Tracker API",
+  "baseUrl": "http://localhost:3000",
+  "requests": [
+    {
+      "name": "Register User",
+      "method": "POST",
+      "endpoint": "/api/auth/register",
+      "body": {
+        "email": "test@example.com",
+        "password": "password123",
+        "name": "Test User"
+      }
+    },
+    {
+      "name": "Login User",
+      "method": "POST",
+      "endpoint": "/api/auth/login",
+      "body": {
+        "email": "test@example.com",
+        "password": "password123"
+      }
+    },
+    {
+      "name": "List Categories",
+      "method": "GET",
+      "endpoint": "/api/categories",
+      "requiresAuth": true
+    },
+    {
+      "name": "Create Category",
+      "method": "POST",
+      "endpoint": "/api/categories",
+      "requiresAuth": true,
+      "body": {
+        "name": "Food"
+      }
+    },
+    {
+      "name": "List Expenses",
+      "method": "GET",
+      "endpoint": "/api/expenses",
+      "requiresAuth": true
+    },
+    {
+      "name": "Filter Expenses by ID",
+      "method": "GET",
+      "endpoint": "/api/expenses?categoryId=1",
+      "requiresAuth": true
+    },
+    {
+      "name": "Filter Expenses by Name",
+      "method": "GET",
+      "endpoint": "/api/expenses?categoryName=Food",
+      "requiresAuth": true
+    },
+    {
+      "name": "Create Expense",
+      "method": "POST",
+      "endpoint": "/api/expenses",
+      "requiresAuth": true,
+      "body": {
+        "amount": 50.00,
+        "categoryId": 1,
+        "description": "Lunch"
+      }
+    },
+    {
+      "name": "Delete Expense",
+      "method": "DELETE",
+      "endpoint": "/api/expenses/1",
+      "requiresAuth": true
+    }
+  ]
+}

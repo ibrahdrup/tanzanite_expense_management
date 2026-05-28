@@ -2,9 +2,9 @@ const expenseService = require('../services/expenseService');
 
 const getExpenses = async (req, res, next) => {
   try {
-    const { category } = req.query;
+    const { categoryId, categoryName } = req.query;
     const userId = req.user.id;
-    const expenses = await expenseService.getAllExpenses(userId, category);
+    const expenses = await expenseService.getAllExpenses(userId, { categoryId, categoryName });
     res.json(expenses);
   } catch (error) {
     next(error);
@@ -13,14 +13,14 @@ const getExpenses = async (req, res, next) => {
 
 const createExpense = async (req, res, next) => {
   try {
-    const { amount, category, description } = req.body;
+    const { amount, categoryId, description } = req.body;
     const userId = req.user.id;
     
-    if (!amount || !category) {
-      return res.status(400).json({ error: 'Amount and category are required' });
+    if (!amount || !categoryId) {
+      return res.status(400).json({ error: 'Amount and categoryId are required' });
     }
 
-    const expense = await expenseService.createExpense(userId, { amount, category, description });
+    const expense = await expenseService.createExpense(userId, { amount, categoryId, description });
     res.status(201).json(expense);
   } catch (error) {
     next(error);
