@@ -1,0 +1,45 @@
+{
+  "name": "Expense Tracker API",
+  "version": "1",
+  "items": [
+    {
+      "name": "Health Check",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:3000/health"
+      }
+    },
+    {
+      "name": "Create Expense",
+      "request": {
+        "method": "POST",
+        "url": "http://localhost:3000/api/expenses",
+        "body": {
+          "mode": "json",
+          "json": "{\n  \"amount\": 150.50,\n  \"category\": \"Food\",\n  \"description\": \"Weekly groceries\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Get All Expenses",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:3000/api/expenses"
+      }
+    },
+    {
+      "name": "Filter Expenses by Category",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:3000/api/expenses?category=Food"
+      }
+    },
+    {
+      "name": "Delete Expense",
+      "request": {
+        "method": "DELETE",
+        "url": "http://localhost:3000/api/expenses/1"
+      }
+    }
+  ]
+}

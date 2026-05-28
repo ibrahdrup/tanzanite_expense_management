@@ -1,0 +1,528 @@
+// ═══════════════════════════════════════════════════════════════════════════════
+// KEMET WORKFLOW SYSTEM — SCHEMA ADDITIONS
+// Merge these models and enums into schema.prisma
+// Also add the listed @relation fields to existing models (see PATCH NOTES below)
+// ═══════════════════════════════════════════════════════════════════════════════
+
+// ─── PATCH NOTES FOR EXISTING MODELS ─────────────────────────────────────────
+// StoreInventory: add stockTransactions StockTransaction[], disposalItems DisposalItem[], adjustmentItems AdjustmentItem[], procurementItems ProcurementRequestItem[]
+// Order:          add steps OrderStep[], fulfillment OrderFulfillment?, workflowApprovals WorkflowApproval[]
+// Batch:          add stockTransactions StockTransaction[]
+// Quotation:      add procurementRequest ProcurementRequest?
+// ─────────────────────────────────────────────────────────────────────────────
+
+// ─── NEW ENUMS ────────────────────────────────────────────────────────────────
+
+enum ProcurementStatus {
+  draft
+  rfq_sent
+  quotes_received
+  supplier_selected
+  proforma_issued
+  approved
+  po_issued
+  supplier_confirmed
+  in_transit
+  delivered
+  under_inspection
+  stock_accepted
+  posted
+  cancelled
+  rejected
+
+  @@map("procurement_status")
+}
+
+enum ProcurementType {
+  standard
+  emergency
+  dropship
+  restock
+
+  @@map("procurement_type")
+}
+
+enum PriorityLevel {
+  low
+  normal
+  high
+  urgent
+
+  @@map("priority_level")
+}
+
+enum StockTxType {
+  procurement_receipt   // stock in via procurement posting
+  order_reservation     // soft-reserve for confirmed order
+  order_deduction       // hard deduction at fulfillment
+  order_reservation_release // released when order cancelled
+  order_return          // stock returned after delivery
+  disposal              // removed via disposal workflow
+  adjustment_in         // approved upward adjustment
+  adjustment_out        // approved downward adjustment
+  transfer_in           // received from another store/location
+  transfer_out          // sent to another store/location
+  correction            // error correction with approval
+  opening_balance       // initial stock load
+
+  @@map("stock_tx_type")
+}
+
+enum DisposalStatus {
+  draft
+  pending_review
+  approved
+  rejected
+  executing
+  executed
+  reported
+
+  @@map("disposal_status")
+}
+
+enum DisposalReason {
+  expired
+  damaged
+  obsolete
+  quality_failure
+  theft_loss
+  other
+
+  @@map("disposal_reason")
+}
+
+enum AdjustmentStatus {
+  draft
+  pending_approval
+  approved
+  rejected
+  applied
+
+  @@map("adjustment_status")
+}
+
+enum AdjustmentType {
+  correction       // fix a counting error (requires approval)
+  write_off        // reduce stock (shrinkage, damage)
+  write_on         // add stock (found items)
+  transfer         // move between locations
+  return_adjustment // customer return credited back
+
+  @@map("adjustment_type")
+}
+
+enum DeletionStatus {
+  pending
+  safety_check_passed
+  safety_check_failed
+  approved
+  rejected
+  executed
+
+  @@map("deletion_status")
+}
+
+enum ApprovalEntity {
+  procurement_request
+  supplier_selection
+  proforma_approval
+  inventory_adjustment
+  inventory_disposal
+  inventory_deletion
+  order_rfq
+  price_change
+
+  @@map("approval_entity")
+}
+
+enum ApprovalStatus {
+  pending
+  approved
+  rejected
+  escalated
+  expired
+
+  @@map("approval_status")
+}
+
+enum FulfillmentStatus {
+  pending
+  items_reserved
+  picking
+  packing
+  ready_for_dispatch
+  dispatched
+  in_transit
+  delivered
+  failed
+  partial
+
+  @@map("fulfillment_status")
+}
+
+enum FulfillmentStage {
+  initiated
+  items_reserved
+  picking_started
+  picking_complete
+  packing_complete
+  dispatched
+  in_transit
+  delivered
+  delivery_confirmed
+
+  @@map("fulfillment_stage")
+}
+
+// ─── PROCUREMENT REQUEST ─────────────────────────────────────────────────────
+// Wrapper that initiates and tracks the full procurement pipeline.
+// Links to existing Quotation → ProformaInvoice → PurchaseOrder chain.
+
+model ProcurementRequest {
+  procurementId     Int                    @id @default(autoincrement())
+  procurementNumber String                 @unique   // PRQ-2025-0001
+  status            ProcurementStatus      @default(draft)
+  type              ProcurementType        @default(standard)
+  priority          PriorityLevel          @default(normal)
+  requestedById     Int?
+  description       String?
+  internalNotes     String?                @db.Text
+
+  // Link forward into existing chain
+  quotationId       Int?                   @unique
+
+  items             ProcurementRequestItem[]
+  steps             ProcurementStep[]
+  approvals         WorkflowApproval[]
+  quotation         Quotation?             @relation(fields: [quotationId], references: [quotationId])
+
+  createdAt         DateTime               @default(now())
+  updatedAt         DateTime               @updatedAt
+  deletedAt         DateTime?
+
+  @@map("procurement_request")
+}
+
+model ProcurementRequestItem {
+  itemId            Int                    @id @default(autoincrement())
+  procurementId     Int
+  inventoryId       Int?                   // null = new product being procured
+  productName       String
+  requestedQty      Int
+  approvedQty       Int?
+  unitId            Int?
+  targetBuyPrice    Decimal?               @db.Decimal(12, 2)
+  justification     String?
+
+  procurement       ProcurementRequest     @relation(fields: [procurementId], references: [procurementId], onDelete: Cascade)
+  inventory         StoreInventory?        @relation(fields: [inventoryId], references: [inventoryId])
+
+  @@map("procurement_request_item")
+}
+
+// Immutable audit trail — one row per state transition
+model ProcurementStep {
+  stepId            Int                    @id @default(autoincrement())
+  procurementId     Int
+  fromStatus        ProcurementStatus
+  toStatus          ProcurementStatus
+  actorId           Int?
+  actorType         String?                @default("admin")
+  notes             String?
+  metadata          Json?                  // flexible: linked quotationId, poNumber, etc.
+  triggeredAt       DateTime               @default(now())
+
+  procurement       ProcurementRequest     @relation(fields: [procurementId], references: [procurementId])
+
+  @@map("procurement_step")
+}
+
+// ─── ORDER STEPS ─────────────────────────────────────────────────────────────
+// Immutable step log for each order status transition.
+
+model OrderStep {
+  stepId            Int                    @id @default(autoincrement())
+  orderId           Int
+  fromStatus        OrderStatus
+  toStatus          OrderStatus
+  actorId           Int?
+  actorType         String?                @default("admin")   // admin | customer | system | payment_gateway
+  notes             String?
+  metadata          Json?
+  triggeredAt       DateTime               @default(now())
+
+  order             Order                  @relation(fields: [orderId], references: [orderId])
+
+  @@map("order_step")
+}
+
+// ─── STOCK TRANSACTION ───────────────────────────────────────────────────────
+// THE single source of truth for all inventory quantity changes.
+// StoreInventory.quantity is ONLY updated through this table.
+
+model StockTransaction {
+  txId              Int                    @id @default(autoincrement())
+  txType            StockTxType
+  inventoryId       Int
+  batchId           Int?
+
+  // Exactly one of these should be set (except for correction/opening_balance)
+  procurementId     Int?
+  orderId           Int?
+  orderItemId       Int?
+  disposalId        Int?
+  adjustmentId      Int?
+
+  // Before/after snapshot — never null; guaranteed by StockLedger service
+  qtyBefore         Float
+  qtyAfter          Float
+  delta             Float                  // positive = in, negative = out
+
+  actorId           Int?
+  actorType         String?                @default("system")
+  reason            String?
+  notes             String?                @db.Text
+  reference         String?                // external reference number
+
+  // Optional secondary verification for high-value movements
+  verifiedById      Int?
+  verifiedAt        DateTime?
+
+  inventory         StoreInventory         @relation(fields: [inventoryId], references: [inventoryId])
+  batch             Batch?                 @relation(fields: [batchId], references: [batchId])
+
+  createdAt         DateTime               @default(now())
+
+  @@index([inventoryId])
+  @@index([txType])
+  @@index([orderId])
+  @@index([procurementId])
+  @@index([disposalId])
+  @@index([createdAt])
+  @@map("stock_transaction")
+}
+
+// ─── DISPOSAL ────────────────────────────────────────────────────────────────
+
+model DisposalRequest {
+  disposalId        Int                    @id @default(autoincrement())
+  disposalNumber    String                 @unique   // DSP-2025-0001
+  requestedById     Int?
+  status            DisposalStatus         @default(draft)
+  reason            DisposalReason
+  description       String?                @db.Text
+  approvedById      Int?
+  approvedAt        DateTime?
+  executedById      Int?
+  executedAt        DateTime?
+  reportUrl         String?
+
+  items             DisposalItem[]
+  approvals         WorkflowApproval[]
+
+  createdAt         DateTime               @default(now())
+  updatedAt         DateTime               @updatedAt
+
+  @@map("disposal_request")
+}
+
+model DisposalItem {
+  disposalItemId    Int                    @id @default(autoincrement())
+  disposalId        Int
+  inventoryId       Int
+  batchId           Int?
+  qtyToDispose      Float
+  qtyDisposed       Float                  @default(0)
+  costAtDisposal    Decimal?               @db.Decimal(12, 2)
+
+  disposal          DisposalRequest        @relation(fields: [disposalId], references: [disposalId], onDelete: Cascade)
+  inventory         StoreInventory         @relation(fields: [inventoryId], references: [inventoryId])
+
+  @@map("disposal_item")
+}
+
+// ─── ADJUSTMENT REQUEST ──────────────────────────────────────────────────────
+
+model AdjustmentRequest {
+  adjustmentId      Int                    @id @default(autoincrement())
+  adjustmentNumber  String                 @unique   // ADJ-2025-0001
+  requestedById     Int?
+  status            AdjustmentStatus       @default(draft)
+  type              AdjustmentType
+  reason            String
+  description       String?                @db.Text
+  approvedById      Int?
+  approvedAt        DateTime?
+  appliedById       Int?
+  appliedAt         DateTime?
+
+  items             AdjustmentItem[]
+  approvals         WorkflowApproval[]
+
+  createdAt         DateTime               @default(now())
+  updatedAt         DateTime               @updatedAt
+
+  @@map("adjustment_request")
+}
+
+model AdjustmentItem {
+  adjustmentItemId  Int                    @id @default(autoincrement())
+  adjustmentId      Int
+  inventoryId       Int
+  batchId           Int?
+  currentQty        Float                  // snapshot at time of request
+  targetQty         Float
+  delta             Float                  // targetQty - currentQty
+  reason            String?
+
+  adjustment        AdjustmentRequest      @relation(fields: [adjustmentId], references: [adjustmentId], onDelete: Cascade)
+  inventory         StoreInventory         @relation(fields: [inventoryId], references: [inventoryId])
+
+  @@map("adjustment_item")
+}
+
+// ─── DELETION REQUEST ────────────────────────────────────────────────────────
+
+model DeletionRequest {
+  deletionId        Int                    @id @default(autoincrement())
+  deletionNumber    String                 @unique   // DEL-2025-0001
+  requestedById     Int?
+  status            DeletionStatus         @default(pending)
+  entityType        String                 // inventory | supplier | category | batch | etc.
+  entityId          Int
+  reason            String
+  description       String?                @db.Text
+  safetyCheck       Json?                  // { canDelete: bool, blockers: string[] }
+  approvedById      Int?
+  approvedAt        DateTime?
+  executedAt        DateTime?
+
+  approvals         WorkflowApproval[]
+
+  createdAt         DateTime               @default(now())
+
+  @@map("deletion_request")
+}
+
+// ─── UNIFIED WORKFLOW APPROVAL ───────────────────────────────────────────────
+// Single approval model for all workflow entities.
+// Rule: requestedById ≠ approvedById — enforced in service layer.
+
+model WorkflowApproval {
+  approvalId        Int                    @id @default(autoincrement())
+  entityType        ApprovalEntity
+
+  // Exactly one FK is set
+  procurementId     Int?
+  disposalId        Int?
+  adjustmentId      Int?
+  deletionId        Int?
+  orderId           Int?
+
+  requestedById     Int?
+  requestedAt       DateTime               @default(now())
+
+  approvedById      Int?
+  status            ApprovalStatus         @default(pending)
+  decidedAt         DateTime?
+  reason            String?                // rejection reason or approval justification
+  notes             String?                @db.Text
+
+  escalatedToId     Int?
+  escalatedAt       DateTime?
+
+  procurement       ProcurementRequest?    @relation(fields: [procurementId], references: [procurementId])
+  disposal          DisposalRequest?       @relation(fields: [disposalId], references: [disposalId])
+  adjustment        AdjustmentRequest?     @relation(fields: [adjustmentId], references: [adjustmentId])
+  deletion          DeletionRequest?       @relation(fields: [deletionId], references: [deletionId])
+  order             Order?                 @relation(fields: [orderId], references: [orderId])
+
+  createdAt         DateTime               @default(now())
+
+  @@map("workflow_approval")
+}
+
+// ─── ORDER FULFILLMENT ───────────────────────────────────────────────────────
+// Replaces the basic Shipment model for workflow-tracked fulfillment.
+
+model OrderFulfillment {
+  fulfillmentId     Int                    @id @default(autoincrement())
+  orderId           Int                    @unique
+  type              FulfillType            @default(stocked)
+  status            FulfillmentStatus      @default(pending)
+  supplierId        Int?                   // for dropship: the supplier fulfilling
+  assignedToId      Int?                   // delivery agent / rider
+  trackingNumber    String?
+  courierName       String?
+  startedAt         DateTime?
+  completedAt       DateTime?
+  deliveredAt       DateTime?
+
+  items             FulfillmentItem[]
+  steps             FulfillmentStep[]
+  order             Order                  @relation(fields: [orderId], references: [orderId])
+
+  createdAt         DateTime               @default(now())
+  updatedAt         DateTime               @updatedAt
+
+  @@map("order_fulfillment")
+}
+
+model FulfillmentItem {
+  itemId            Int                    @id @default(autoincrement())
+  fulfillmentId     Int
+  orderItemId       Int
+  inventoryId       Int?
+  batchId           Int?
+  qtyRequired       Int
+  qtyPicked         Int                    @default(0)
+  qtyPacked         Int                    @default(0)
+  qtyShipped        Int                    @default(0)
+  qtyDelivered      Int                    @default(0)
+  status            String                 @default("pending")
+
+  fulfillment       OrderFulfillment       @relation(fields: [fulfillmentId], references: [fulfillmentId], onDelete: Cascade)
+
+  @@map("fulfillment_item")
+}
+
+model FulfillmentStep {
+  stepId            Int                    @id @default(autoincrement())
+  fulfillmentId     Int
+  stage             FulfillmentStage
+  actorId           Int?
+  actorType         String?                @default("admin")
+  notes             String?
+  metadata          Json?
+  timestamp         DateTime               @default(now())
+
+  fulfillment       OrderFulfillment       @relation(fields: [fulfillmentId], references: [fulfillmentId])
+
+  @@map("fulfillment_step")
+}
+
+// ─── WORKFLOW EVENT LOG ──────────────────────────────────────────────────────
+// Separate from AuditLog — workflow-specific immutable event sourcing.
+
+model WorkflowEvent {
+  eventId           Int                    @id @default(autoincrement())
+  module            String                 // procurement | order | inventory | disposal | adjustment | approval | fulfillment
+  action            String                 // CREATED | ADVANCED | APPROVED | REJECTED | STOCK_POSTED | STOCK_RESERVED | etc.
+  entityType        String
+  entityId          Int
+  actorId           Int?
+  actorType         String?
+  actorIp           String?
+  fromState         String?
+  toState           String?
+  before            Json?
+  after             Json?
+  description       String?
+  metadata          Json?
+  createdAt         DateTime               @default(now())
+
+  @@index([module, entityType, entityId])
+  @@index([actorId])
+  @@index([createdAt])
+  @@map("workflow_event")
+}
